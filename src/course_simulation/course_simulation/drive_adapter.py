@@ -11,6 +11,9 @@ from std_msgs.msg import String
 
 
 MAX_AGE_SECONDS = 0.25
+# A stamp may lead this node's clock only by jitter between nodes; a larger lead
+# means a wrong clock (e.g. wall time against sim time) and would bypass the age check.
+MAX_FUTURE_SECONDS = 0.25
 WHEEL_BASE_METERS = 0.8
 COMMAND_QOS = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
 
@@ -23,8 +26,11 @@ def convert_drive(command: AckermannDriveStamped, now_seconds: float) -> tuple[T
     if not all(math.isfinite(value) for value in (speed, steering, now_seconds)):
         return twist, 'non_finite'
     stamp = command.header.stamp.sec + command.header.stamp.nanosec * 1e-9
-    if now_seconds - stamp > MAX_AGE_SECONDS:
+    age = now_seconds - stamp
+    if age > MAX_AGE_SECONDS:
         return twist, 'stale'
+    if -age > MAX_FUTURE_SECONDS:
+        return twist, 'future_stamp'
     velocity = min(max(speed, 0.0), 1.2)
     angle = min(max(steering, -0.45), 0.45)
     twist.linear.x = velocity

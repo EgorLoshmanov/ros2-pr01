@@ -57,11 +57,19 @@ def test_clamps_and_zero_speed_cannot_spin():
     (drive(stamp=9.0), 10.0, 'stale'),
     (drive(speed=float('nan')), 10.0, 'non_finite'),
     (drive(steering=float('inf')), 10.0, 'non_finite'),
+    (drive(stamp=10.5), 10.0, 'future_stamp'),
+    (drive(stamp=1_796_932_000.0), 100.0, 'future_stamp'),  # wall-clock stamp vs sim time
 ])
 def test_rejected_command_is_zero(command, now, reason):
     twist, actual_reason = convert_drive(command, now)
     assert actual_reason == reason
     assert twist.linear.x == twist.angular.z == 0.0
+
+
+def test_small_clock_lead_is_accepted():
+    twist, reason = convert_drive(drive(speed=0.5, stamp=10.2), 10.0)
+    assert reason == ''
+    assert twist.linear.x == pytest.approx(0.5)
 
 
 def test_normalized_odometry_preserves_data_and_tf():
