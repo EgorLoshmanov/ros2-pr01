@@ -1,15 +1,23 @@
-Failed to create stream fd: No such file or directory
-Failed to create stream fd: No such file or directory
-Failed to create stream fd: No such file or directory
-...................                                                      [100%]
-19 passed in 0.37s
+# Чистый клон ветки pr07 на коммите реализации 18dc2c1ba504659b7c532d67692640444fb6e738,
+# ROS 2 Lyrical в Docker. В build/ клона только два пакета этой ПР, поэтому
+# colcon test-result считает 22 теста; прежние 47 (2 skipped) включали результаты
+# пакетов прошлых ПР из общей папки build/.
+$ colcon build --symlink-install --packages-up-to course_simulation
 Starting >>> course_description
-Finished <<< course_description [0.50s]
+Finished <<< course_description [0.59s]
 Starting >>> course_simulation
-Finished <<< course_simulation [0.80s]
-
-Summary: 2 packages finished [1.44s]
-Summary: 47 tests, 0 errors, 0 failures, 2 skipped
-PR07: на доработку
-- после report.commit незакоммиченными могут быть только evidence текущей ПР и AI_USAGE.md; неожиданные пути: evidence/pr03/repeat_commands.txt, evidence/pr04/repeat_commands.txt, evidence/pr05/commands.md, evidence/pr05/motion-replay.md
+Finished <<< course_simulation [0.60s]
+Summary: 2 packages finished [1.26s]
+$ python3 -m pytest src/course_description/test src/course_simulation/test -q
+......................                                                   [100%]
+22 passed in 0.30s
+$ colcon test --packages-select course_description course_simulation
+Starting >>> course_description
+Finished <<< course_description [0.31s]
+Starting >>> course_simulation
+Finished <<< course_simulation [0.55s]
+Summary: 2 packages finished [0.92s]
+$ colcon test-result --verbose
+Summary: 22 tests, 0 errors, 0 failures, 0 skipped
+$ python3 .course-kit/v1/tools/check_practice.py PR07 --submission .
 PR07: контракт evidence выполнен
